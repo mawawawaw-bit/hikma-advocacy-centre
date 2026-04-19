@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: transparent;
+    color: var(--color-text-primary);
+    min-height: 100vh;
+  }
+
+  .app-header {
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    padding: 1.25rem 1.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: #1a3a2a;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark span {
+    color: #c8a96e;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .app-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    letter-spacing: 0.01em;
+  }
+
+  .app-subtitle {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-top: 1px;
+  }
+
+  .step-indicator {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+    align-items: center;
+  }
+
+  .step-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-border-tertiary);
+    transition: background 0.3s;
+  }
+
+  .step-dot.active { background: #1a3a2a; }
+  .step-dot.done { background: #c8a96e; }
+
+  .main { padding: 1.5rem; }
+
+  .screen { display: none; animation: fadeIn 0.25s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: 10px;
+  }
+
+  .issue-textarea {
+    width: 100%;
+    min-height: 130px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .issue-textarea:focus { border-color: #1a3a2a; }
+  .issue-textarea::placeholder { color: var(--color-text-tertiary); }
+
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .doc-card {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px 14px 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    background: var(--color-background-primary);
+    user-select: none;
+    position: relative;
+  }
+
+  .doc-card:hover { border-color: var(--color-border-secondary); background: var(--color-background-secondary); }
+
+  .doc-card.selected {
+    border-color: #1a3a2a;
+    background: rgba(26, 58, 42, 0.04);
+  }
+
+  .doc-card.selected::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1a3a2a;
+  }
+
+  .doc-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .doc-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 3px;
+  }
+
+  .doc-desc {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+  }
+
+  .tone-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .tone-pill {
+    font-size: 12px;
+    padding: 5px 13px;
+    border-radius: 99px;
+    border: 0.5px solid var(--color-border-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--color-background-primary);
+    color: var(--color-text-secondary);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tone-pill:hover { border-color: #1a3a2a; color: var(--color-text-primary); }
+  .tone-pill.active { background: #1a3a2a; color: #fff; border-color: #1a3a2a; }
+
+  .btn-primary {
+    background: #1a3a2a;
+    color: #fff;
+    border: none;
+    border-radius: var(--border-radius-md);
+    padding: 11px 22px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-text-secondary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 10px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-secondary:hover { background: var(--color-background-secondary); }
+
+  .btn-ghost {
+    background: transparent;
+    color: #c8a96e;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: var(--border-radius-md);
+    transition: background 0.2s;
+  }
+
+  .btn-ghost:hover { background: rgba(200, 169, 110, 0.1); }
+
+  .btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  .generating-box {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--color-border-tertiary);
+    border-top-color: #1a3a2a;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .gen-label {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+
+  .gen-sublabel {
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    margin-top: 4px;
+  }
+
+  .doc-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    margin-bottom: 1.25rem;
+    overflow-x: auto;
+  }
+
+  .doc-tab {
+    font-size: 13px;
+    padding: 8px 16px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    background: transparent;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+  }
+
+  .doc-tab.active {
+    color: #1a3a2a;
+    border-bottom-color: #1a3a2a;
+    font-weight: 500;
+  }
+
+  .editor-area {
+    width: 100%;
+    min-height: 380px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-lg);
+    padding: 18px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 12px;
+  }
+
+  .editor-area:focus { border-color: #1a3a2a; }
+
+  .word-count {
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    text-align: right;
+    margin-bottom: 12px;
+  }
+
+  .research-panel {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-lg);
+    padding: 14px 16px;
+    margin-bottom: 1.25rem;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .research-header {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .research-text {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.65;
+  }
+
+  .final-box {
+    border: 0.5px solid #c8a96e;
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    background: rgba(200, 169, 110, 0.04);
+    margin-bottom: 1.5rem;
+  }
+
+  .final-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 6px;
+  }
+
+  .final-sub {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 5px 12px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+
+  .copy-btn:hover { background: var(--color-background-secondary); }
+  .copy-btn.copied { color: #1a3a2a; border-color: #1a3a2a; }
+
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .badge {
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .badge-gold { background: rgba(200,169,110,0.15); color: #8a6d30; }
+  .badge-green { background: rgba(26,58,42,0.1); color: #1a3a2a; }
+
+  .divider {
+    height: 0.5px;
+    background: var(--color-border-tertiary);
+    margin: 1.25rem 0;
+  }
+
+  .char-info {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .regenerate-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .refine-input {
+    flex: 1;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 8px 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    outline: none;
+  }
+
+  .refine-input:focus { border-color: #1a3a2a; }
+  .refine-input::placeholder { color: var(--color-text-tertiary); }
+
+  .error-box {
+    background: rgba(227, 75, 74, 0.06);
+    border: 0.5px solid rgba(227, 75, 74, 0.3);
+    border-radius: var(--border-radius-md);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--color-text-danger);
+    margin-bottom: 1rem;
+  }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">Hikma Advocacy Command Centre — AI-powered advocacy document generator for Canadian Muslim public affairs</h2>
+
+<div class="app-header">
+  <div class="logo-mark"><span>H</span></div>
+  <div>
+    <div class="app-title">Hikma Advocacy Centre</div>
+    <div class="app-subtitle">Powered by real-time research and political intelligence</div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot active" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SCREEN 1: ISSUE + DOC TYPE -->
+  <div class="screen active" id="screen-1">
+    <div style="margin-bottom: 1.5rem;">
+      <div class="section-label">Issue briefing</div>
+      <textarea class="issue-textarea" id="issue-input"
+        placeholder="Describe the issue you want to advocate on. Include as much context as you can — the specific policy, the current situation, what you want the government to do, and any political context that matters. The more you give me, the sharper the research and drafts will be."></textarea>
+    </div>
+
+    <div style="margin-bottom: 1.5rem;">
+      <div class="section-label">Document type</div>
+      <div class="doc-grid">
+        <div class="doc-card" data-type="hikma_letter" onclick="toggleDoc(this)">
+          <span class="doc-icon">📄</span>
+          <div class="doc-name">Hikma letter to MPs</div>
+          <div class="doc-desc">Formal organizational letter on Hikma letterhead. Policy-heavy, cites law and precedent.</div>
+        </div>
+        <div class="doc-card" data-type="community_letter" onclick="toggleDoc(this)">
+          <span class="doc-icon">✉️</span>
+          <div class="doc-name">Community constituent letter</div>
+          <div class="doc-desc">Short, personal letter from community members to their MP. Action-oriented.</div>
+        </div>
+        <div class="doc-card" data-type="mailchimp_cover" onclick="toggleDoc(this)">
+          <span class="doc-icon">📧</span>
+          <div class="doc-name">Mailchimp alert cover</div>
+          <div class="doc-desc">Email cover text for action alert sends. Urgent, motivating, community voice.</div>
+        </div>
+        <div class="doc-card" data-type="talking_points" onclick="toggleDoc(this)">
+          <span class="doc-icon">🎤</span>
+          <div class="doc-name">MP meeting talking points</div>
+          <div class="doc-desc">Bullet briefing for in-person or call meetings with MPs or staff.</div>
+        </div>
+        <div class="doc-card" data-type="media_statement" onclick="toggleDoc(this)">
+          <span class="doc-icon">📰</span>
+          <div class="doc-name">Media statement</div>
+          <div class="doc-desc">Public statement for press, social, or organizational use.</div>
+        </div>
+        <div class="doc-card" data-type="petition_text" onclick="toggleDoc(this)">
+          <span class="doc-icon">📝</span>
+          <div class="doc-name">Petition / open letter</div>
+          <div class="doc-desc">Broad public-facing text for petition platforms or community sign-ons.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 1.75rem;">
+      <div class="section-label">Strategic tone</div>
+      <div class="tone-row">
+        <div class="tone-pill active" data-tone="urgent" onclick="setTone(this)">Urgent</div>
+        <div class="tone-pill" data-tone="firm" onclick="setTone(this)">Firm &amp; principled</div>
+        <div class="tone-pill" data-tone="diplomatic" onclick="setTone(this)">Diplomatic</div>
+        <div class="tone-pill" data-tone="coalition" onclick="setTone(this)">Coalition-building</div>
+        <div class="tone-pill" data-tone="accountability" onclick="setTone(this)">Accountability</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="startGeneration()" id="generate-btn">Research &amp; generate</button>
+      <span style="font-size: 12px; color: var(--color-text-tertiary);">AI will research current developments before drafting</span>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: GENERATING -->
+  <div class="screen" id="screen-2">
+    <div class="generating-box">
+      <div class="spinner" id="spinner"></div>
+      <div class="gen-label" id="gen-label">Researching current developments...</div>
+      <div class="gen-sublabel" id="gen-sublabel">Pulling recent news, government statements, and parliamentary context</div>
+    </div>
+    <div id="research-preview" style="display:none;">
+      <div class="research-panel">
+        <div class="research-header">Research findings</div>
+        <div class="research-text" id="research-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: EDIT + FINALIZE -->
+  <div class="screen" id="screen-3">
+    <div class="char-info" id="char-info-row"></div>
+    <div class="doc-tabs" id="doc-tabs"></div>
+    <div id="error-container"></div>
+
+    <div class="regenerate-row">
+      <input class="refine-input" id="refine-input" placeholder="Refine this draft — e.g. 'make the opening sharper' or 'add a reference to Bill C-41'" />
+      <button class="btn-secondary" onclick="refineDoc()" id="refine-btn">Refine</button>
+    </div>
+
+    <textarea class="editor-area" id="editor-area" oninput="updateWordCount()"></textarea>
+    <div class="word-count" id="word-count"></div>
+
+    <div class="action-bar">
+      <div style="display:flex; gap:8px;">
+        <button class="copy-btn" id="copy-btn" onclick="copyText()">Copy</button>
+        <button class="btn-ghost" onclick="goBack()">← Back to issue</button>
+      </div>
+      <button class="btn-primary" onclick="finalize()">Finalize this document</button>
+    </div>
+
+    <div id="final-container" style="margin-top:1.5rem; display:none;">
+      <div class="divider"></div>
+      <div class="final-box">
+        <div class="final-title">Document finalized</div>
+        <div class="final-sub">Your document is ready to copy into Mailchimp, NewMode, or your MP letter workflow. Use the copy button above to grab the full text.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const DOC_TYPES = {
+    hikma_letter: { label: 'Hikma letter to MPs', badge: 'Formal', icon: '📄' },
+    community_letter: { label: 'Community letter', badge: 'Action', icon: '✉️' },
+    mailchimp_cover: { label: 'Mailchimp cover', badge: 'Email', icon: '📧' },
+    talking_points: { label: 'Talking points', badge: 'Meeting', icon: '🎤' },
+    media_statement: { label: 'Media statement', badge: 'Public', icon: '📰' },
+    petition_text: { label: 'Petition text', badge: 'Open', icon: '📝' },
+  };
+
+  const TONE_MAP = {
+    urgent: 'urgent and compelling, conveying the gravity of the situation with immediacy',
+    firm: 'firm and principled, asserting clear positions grounded in law, rights, and democratic norms',
+    diplomatic: 'diplomatic and measured, building bridges while maintaining clear advocacy positions',
+    coalition: 'coalition-building, emphasizing shared Canadian values and broad community support',
+    accountability: 'focused on accountability, holding government to its stated commitments and international obligations',
+  };
+
+  let selectedDocs = new Set();
+  let selectedTone = 'urgent';
+  let generatedDocs = {};
+  let activeTab = null;
+  let conversationHistory = {};
+
+  function toggleDoc(el) {
+    const type = el.dataset.type;
+    if (selectedDocs.has(type)) {
+      selectedDocs.delete(type);
+      el.classList.remove('selected');
+    } else {
+      selectedDocs.add(type);
+      el.classList.add('selected');
+    }
+  }
+
+  function setTone(el) {
+    document.querySelectorAll('.tone-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    selectedTone = el.dataset.tone;
+  }
+
+  function setStep(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById(`dot-${i}`).className = 'step-dot' + (i < n ? ' done' : i === n ? ' active' : '');
+    });
+  }
+
+  function showScreen(n) {
+    document.querySelectorAll('.screen').forEach((s,i) => {
+      s.classList.toggle('active', i+1 === n);
+    });
+    setStep(n);
+  }
+
+  function goBack() {
+    generatedDocs = {};
+    conversationHistory = {};
+    showScreen(1);
+  }
+
+  async function startGeneration() {
+    const issue = document.getElementById('issue-input').value.trim();
+    if (!issue) { alert('Please describe the issue first.'); return; }
+    if (selectedDocs.size === 0) { alert('Please select at least one document type.'); return; }
+
+    showScreen(2);
+    document.getElementById('research-preview').style.display = 'none';
+    document.getElementById('spinner').style.display = 'block';
+    document.getElementById('gen-label').textContent = 'Researching current developments...';
+    document.getElementById('gen-sublabel').textContent = 'Pulling recent news, government statements, and parliamentary context';
+
+    const toneDesc = TONE_MAP[selectedTone];
+    const docList = Array.from(selectedDocs).map(d => DOC_TYPES[d].label).join(', ');
+
+    const systemPrompt = `You are the director of advocacy at Hikma Public Affairs Council, a Canadian Muslim public affairs and advocacy organization. You have deep experience at the Palestinian Mission to the UN, and you are a lethally politically savvy, diplomatically skilled advocacy professional who writes with precision, moral clarity, and strategic intelligence.
+
+Your writing style:
+- No em dashes. No sentence fragments. No "rule of three" rhetorical structures.
+- No religious greetings (no "Assalamu Alaikum") unless explicitly requested.
+- Action framed as coming from the Government of Canada, not Parliament.
+- Bullet-pointed asks carry argumentative weight from the body text.
+- Direct, high-impact prose with zero rhetorical flourishes.
+- You research the issue thoroughly using the web_search tool before drafting.
+- You know Canadian political culture, the House of Commons, Senate committees, and how to move an MP.
+
+Format all document output in clean plain text suitable for copy-pasting into Mailchimp, NewMode, or a word processor. No markdown headers. Use paragraph breaks.
+
+Always start with a brief research summary (2-4 sentences) prefixed with "RESEARCH:" before generating documents. Then generate each document requested, prefixed with the document type label followed by a colon and a line break.`;
+
+    const userPrompt = `Issue to advocate on: ${issue}
+
+Documents needed: ${docList}
+
+Tone: ${toneDesc}
+
+Please research this issue using web_search to find the most current developments (news, government positions, parliamentary activity, international context). Then draft all requested documents. Each document should be ready to use with minimal editing.`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 4000,
+          system: systemPrompt,
+          tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+          messages: [{ role: 'user', content: userPrompt }]
+        })
+      });
+
+      const data = await response.json();
+
+      document.getElementById('spinner').style.display = 'none';
+
+      if (data.error) {
+        document.getElementById('gen-label').textContent = 'Generation failed';
+        document.getElementById('gen-sublabel').textContent = data.error.message || 'API error — please try again.';
+        return;
+      }
+
+      const fullText = data.content
+        .filter(b => b.type === 'text')
+        .map(b => b.text)
+        .join('\n');
+
+      let researchSummary = '';
+      const researchMatch = fullText.match(/RESEARCH:\s*([\s\S]*?)(?=\n\n[A-Z]|$)/i);
+      if (researchMatch) {
+        researchSummary = researchMatch[1].trim();
+        document.getElementById('research-text').textContent = researchSummary;
+        document.getElementById('research-preview').style.display = 'block';
+        document.getElementById('gen-label').textContent = 'Research complete. Parsing documents...';
+      }
+
+      const textWithoutResearch = fullText.replace(/RESEARCH:[\s\S]*?\n\n/, '');
+
+      const docLabels = {
+        hikma_letter: ['Hikma letter to MPs', 'Hikma Letter to MPs', 'HIKMA LETTER TO MPS', 'Formal Hikma Letter'],
+        community_letter: ['Community letter', 'Community constituent letter', 'Community Letter', 'COMMUNITY LETTER', 'Constituent Letter'],
+        mailchimp_cover: ['Mailchimp cover', 'Mailchimp alert cover', 'Mailchimp Cover', 'MAILCHIMP', 'Email Alert Cover'],
+        talking_points: ['Talking points', 'MP meeting talking points', 'Talking Points', 'TALKING POINTS', 'Meeting Talking Points'],
+        media_statement: ['Media statement', 'Media Statement', 'MEDIA STATEMENT', 'Public Statement'],
+        petition_text: ['Petition text', 'Petition / open letter', 'Petition Text', 'PETITION', 'Open Letter'],
+      };
+
+      Array.from(selectedDocs).forEach(type => {
+        const labels = docLabels[type];
+        let found = null;
+        for (const label of labels) {
+          const regex = new RegExp(`${label}\\s*:\\s*\\n([\\s\\S]*?)(?=\\n\\n(?:${Object.values(docLabels).flat().join('|')})\\s*:|$)`, 'i');
+          const m = textWithoutResearch.match(regex);
+          if (m) { found = m[1].trim(); break; }
+        }
+        if (!found) {
+          const remaining = textWithoutResearch.replace(/RESEARCH:[\s\S]*?\n\n/, '');
+          found = remaining.trim();
+        }
+        generatedDocs[type] = found;
+        conversationHistory[type] = [
+          { role: 'user', content: userPrompt },
+          { role: 'assistant', content: fullText }
+        ];
+      });
+
+      buildEditorScreen(researchSummary);
+      showScreen(3);
+
+    } catch (err) {
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('gen-label').textContent = 'Error: ' + err.message;
+      document.getElementById('gen-sublabel').textContent = 'Check console for details.';
+    }
+  }
+
+  function buildEditorScreen(researchSummary) {
+    const tabsEl = document.getElementById('doc-tabs');
+    const charInfoEl = document.getElementById('char-info-row');
+    tabsEl.innerHTML = '';
+    charInfoEl.innerHTML = '';
+
+    if (researchSummary) {
+      charInfoEl.innerHTML = `<div class="badge badge-green">Research-backed</div><span style="font-size:11px; color: var(--color-text-tertiary);">${researchSummary.substring(0,100)}...</span>`;
+    }
+
+    Array.from(selectedDocs).forEach((type, i) => {
+      const info = DOC_TYPES[type];
+      const tab = document.createElement('button');
+      tab.className = 'doc-tab' + (i === 0 ? ' active' : '');
+      tab.textContent = info.label;
+      tab.dataset.type = type;
+      tab.onclick = () => switchTab(type);
+      tabsEl.appendChild(tab);
+    });
+
+    activeTab = Array.from(selectedDocs)[0];
+    loadDocIntoEditor(activeTab);
+    document.getElementById('final-container').style.display = 'none';
+    document.getElementById('error-container').innerHTML = '';
+  }
+
+  function switchTab(type) {
+    if (activeTab) generatedDocs[activeTab] = document.getElementById('editor-area').value;
+    activeTab = type;
+    document.querySelectorAll('.doc-tab').forEach(t => t.classList.toggle('active', t.dataset.type === type));
+    loadDocIntoEditor(type);
+    document.getElementById('final-container').style.display = 'none';
+  }
+
+  function loadDocIntoEditor(type) {
+    const area = document.getElementById('editor-area');
+    area.value = generatedDocs[type] || '';
+    updateWordCount();
+    document.getElementById('copy-btn').classList.remove('copied');
+    document.getElementById('copy-btn').textContent = 'Copy';
+  }
+
+  function updateWordCount() {
+    const text = document.getElementById('editor-area').value;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    document.getElementById('word-count').textContent = `${words} words`;
+  }
+
+  async function refineDoc() {
+    const instruction = document.getElementById('refine-input').value.trim();
+    if (!instruction) return;
+    const btn = document.getElementById('refine-btn');
+    btn.disabled = true;
+    btn.textContent = 'Refining...';
+    document.getElementById('error-container').innerHTML = '';
+
+    generatedDocs[activeTab] = document.getElementById('editor-area').value;
+
+    const history = conversationHistory[activeTab] || [];
+    const messages = [
+      ...history,
+      {
+        role: 'user',
+        content: `Please refine the "${DOC_TYPES[activeTab].label}" document with this instruction: ${instruction}\n\nCurrent text:\n${generatedDocs[activeTab]}\n\nReturn only the revised document text, no labels or preamble.`
+      }
+    ];
+
+    const systemPrompt = `You are the director of advocacy at Hikma Public Affairs Council. You have deep experience at the Palestinian Mission to the UN and are a politically savvy advocacy professional. Refine the document as instructed while maintaining: no em dashes, no sentence fragments, no "rule of three" structures, no religious greetings, clean plain text output only.`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 2000,
+          system: systemPrompt,
+          messages
+        })
+      });
+
+      const data = await response.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const refined = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+      generatedDocs[activeTab] = refined.trim();
+      conversationHistory[activeTab] = [...messages, { role: 'assistant', content: refined }];
+      loadDocIntoEditor(activeTab);
+      document.getElementById('refine-input').value = '';
+
+    } catch (err) {
+      document.getElementById('error-container').innerHTML = `<div class="error-box">Refinement failed: ${err.message}</div>`;
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Refine';
+  }
+
+  function copyText() {
+    const text = document.getElementById('editor-area').value;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function finalize() {
+    generatedDocs[activeTab] = document.getElementById('editor-area').value;
+    document.getElementById('final-container').style.display = 'block';
+    document.getElementById('final-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
